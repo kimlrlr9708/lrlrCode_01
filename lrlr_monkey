@@ -1,0 +1,102 @@
+// ==UserScript==
+// @name         Roll20_DescToggle
+// @namespace    roll20
+// @version      1.2
+// @description  Toggle automatic /desc mode
+// @match        https://app.roll20.net/editor
+// @grant        none
+// ==/UserScript==
+
+(function () {
+    'use strict';
+
+    let descMode = false;
+
+    function createButton() {
+
+        const interval = setInterval(() => {
+
+            const sendButton = [...document.querySelectorAll('button')]
+                .find(btn => btn.textContent.trim() === '전송');
+
+            if (!sendButton) return;
+
+            clearInterval(interval);
+
+            const button = document.createElement('button');
+
+            button.type = 'button';
+            button.textContent = 'OFF';
+
+            button.style.padding = '0 12px';
+            button.style.background = '#444';
+            button.style.color = 'white';
+            button.style.border = 'none';
+            button.style.borderRadius = '4px';
+            button.style.cursor = 'pointer';
+
+            button.className = sendButton.className;
+            button.style.marginLeft = '5px';
+            button.style.height = sendButton.offsetHeight + 'px';
+
+            button.addEventListener('click', (e) => {
+
+                e.preventDefault();
+                e.stopPropagation();
+
+                descMode = !descMode;
+
+                if (descMode) {
+                    button.textContent = 'ON';
+                    button.style.background = '#2e8b57';
+                } else {
+                    button.textContent = 'OFF';
+                    button.style.background = '#444';
+                }
+            });
+
+            sendButton.insertAdjacentElement('afterend', button);
+
+        }, 500);
+    }
+
+    function hookChat() {
+
+        document.addEventListener('keydown', function (e) {
+
+            if (!descMode) return;
+
+            if (e.key !== 'Enter') return;
+
+            const input =
+                document.querySelector('#textchat-input textarea');
+
+            if (!input) return;
+
+            const text = input.value.trim();
+
+            if (!text) return;
+
+            if (
+                text.startsWith('/') ||
+                text.startsWith('! ') ||
+                text.startsWith('#')
+            ) {
+                return;
+            }
+
+            input.value = '/desc ' + input.value;
+
+        }, true);
+    }
+
+    function init() {
+        createButton();
+        hookChat();
+    }
+
+    window.addEventListener('load', () => {
+        setTimeout(init, 2000);
+    });
+
+})();
